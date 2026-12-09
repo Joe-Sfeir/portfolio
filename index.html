@@ -170,7 +170,7 @@ function showMap(){
   if(!wheelFrame)wheelFrame=requestAnimationFrame(glide);
  };
  attachInkTrail(vp);
- attachWirePlucks(vp,plane);
+ attachWireMotion(vp,plane);
  vp.onkeydown=e=>{const delta={ArrowLeft:[-70,0],ArrowRight:[70,0],ArrowUp:[0,-70],ArrowDown:[0,70]}[e.key];if(delta){e.preventDefault();pan(...delta)}};
  function fullyVisible(a){const box=a.getBoundingClientRect(),view=vp.getBoundingClientRect();return box.left>=view.left && box.right<=view.right && box.top>=view.top && box.bottom<=view.bottom}
  vp.onfocusin=e=>{const a=e.target.closest('.mapnode');if(a && a.matches(":focus-visible") && !fullyVisible(a)){mapCamera.x=a.offsetLeft+a.offsetWidth/2;mapCamera.y=a.offsetTop+a.offsetHeight/2;paint()}};
@@ -232,104 +232,74 @@ function attachInkTrail(viewport){
  viewport.addEventListener('pointercancel',clear);
 }
 
-// Work in the map's own coordinates so hit testing follows pan and zoom.
-function attachWirePlucks(viewport,plane){
- const svg=plane.querySelector('svg');
- const wires=Array.from(svg.querySelectorAll('path'),path=>{
-  const length=path.getTotalLength(),count=Math.max(16,Math.ceil(length/5));
+// Sample the resting curves once. A broad, slow wave moves each interior
+// point along its normal. The envelope keeps the two ends pinned to the paper.
+function attachWireMotion(viewport,plane){
+ const paths=Array.from(plane.querySelector('svg').querySelectorAll('path'));
+ const wires=paths.map((path,index)=>{
+  const rest=path.getAttribute('d'), length=path.getTotalLength();
+  const count=Math.max(12,Math.ceil(length/12));
   const points=Array.from({length:count+1},(_,i)=>path.getPointAtLength(length*i/count));
-  const normals=points.map((_,i)=>{
+  const samples=points.map((p,i)=>{
    const a=points[Math.max(0,i-1)],b=points[Math.min(count,i+1)];
-   const dx=b.x-a.x,dy=b.y-a.y,span=Math.hypot(dx,dy);
-   return {x:-dy/span,y:dx/span};
+   const dx=b.x-a.x,dy=b.y-a.y,n=Math.hypot(dx,dy),u=i/count;
+   const envelope=Math.min(6,length*.038)*Math.sin(Math.PI*u)**2;
+   return {x:p.x,y:p.y,nx:-dy/n*envelope,ny:dx/n*envelope,phase:2*Math.PI*u};
   });
-  return {path,rest:path.getAttribute('d'),length,points,normals,start:null};
+  const id=mapChapters[index].id;
+  // A fixed, wider hit area keeps a resting pointer from flickering between states.
+  const hit=path.cloneNode(false);
+  hit.setAttribute('stroke','transparent');hit.setAttribute('stroke-width','24');
+  hit.setAttribute('pointer-events','stroke');hit.setAttribute('vector-effect','non-scaling-stroke');
+  hit.dataset.wire=id;path.after(hit);path.setAttribute('pointer-events','none');
+  plane.querySelector('.node-'+id).dataset.wire=id;
+  return {id,path,rest,samples,amount:0,phase:index*1.7,rate:2*Math.PI/(6.8+index*.34)};
  });
- let previous=null,frame=0,tap=null;
- const enabled=()=>!paused&&!preference.matches;
- function local(event){
-  const matrix=svg.getScreenCTM();
-  return new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
- }
- function animate(now){
+ let frame=0,previous=0,clock=0,pointed=null,focused=null;
+ const wireAt=el=>el?.closest?.('[data-wire]')?.dataset.wire||null;
+ function point(e){pointed=wireAt(e.target)}
+ viewport.addEventListener('pointerover',point);
+ viewport.addEventListener('pointerdown',point);
+ viewport.addEventListener('pointerout',e=>{pointed=wireAt(e.relatedTarget)});
+ viewport.addEventListener('pointerup',e=>{if(e.pointerType==='touch')pointed=null});
+ viewport.addEventListener('pointercancel',()=>{pointed=null});
+ viewport.addEventListener('focusin',e=>{focused=e.target.matches(':focus-visible')?wireAt(e.target):null});
+ viewport.addEventListener('focusout',()=>{focused=null});
+ function draw(now){
   frame=0;
-  for(const wire of wires){
-   if(wire.start===null)continue;
-   const t=Math.max(0,(now-wire.start)/680);
-   if(t>=1||!enabled()||!viewport.isConnected){
-    wire.path.setAttribute('d',wire.rest);wire.start=null;continue;
+  if(!viewport.isConnected)return;
+  const dt=previous?Math.min(.05,(now-previous)/1000):0;
+  previous=now;clock+=dt;
+  for(const w of wires){
+   const held=w.id===pointed||w.id===focused;
+   const target=held?0:1;
+   w.amount+=(target-w.amount)*(1-Math.exp(-dt/(held?.10:.52)));
+   if(held && w.amount<.015){
+    if(w.amount!==0)w.path.setAttribute('d',w.rest);
+    w.amount=0;continue;
    }
-   const count=wire.points.length-1;
-   const center=wire.origin+(1-wire.origin)*t;
-   const amplitude=wire.direction*Math.min(13,wire.length*.09)*Math.min(1,t*18)*(1-t)**1.6;
-   const displaced=wire.points.map((p,i)=>{
-    const u=i/count,dist=(u-center)*wire.length/28;
-    const offset=amplitude*Math.sin(dist*2.1)*Math.exp(-dist*dist*.57)*Math.sin(Math.PI*u);
-    return {x:p.x+offset*wire.normals[i].x,y:p.y+offset*wire.normals[i].y};
+   const coords=w.samples.map(p=>{
+    const v=Math.sin(p.phase-clock*w.rate+w.phase)*w.amount;
+    return [p.x+p.nx*v,p.y+p.ny*v];
    });
-   let d='M'+displaced[0].x+' '+displaced[0].y;
-   for(let i=1;i<count;i++){
-    const p=displaced[i],q=displaced[i+1];
-    d+=' Q'+p.x+' '+p.y+' '+(p.x+q.x)/2+' '+(p.y+q.y)/2;
+   let d='M'+coords[0].join(' ');
+   for(let i=1;i<coords.length-1;i++){
+    const [x,y]=coords[i],[nextX,nextY]=coords[i+1];
+    d+=' Q'+x+' '+y+' '+(x+nextX)/2+' '+(y+nextY)/2;
    }
-   wire.path.setAttribute('d',d+' L'+displaced[count].x+' '+displaced[count].y);
-   if(!frame)frame=requestAnimationFrame(animate);
+   w.path.setAttribute('d',d+' L'+coords.at(-1).join(' '));
   }
+  frame=requestAnimationFrame(draw);
  }
- function pluck(wire,origin,direction){
-  if(!wire||!enabled()||wire.start!==null)return;
-  wire.start=performance.now();wire.origin=origin;wire.direction=direction;
-  if(!frame)frame=requestAnimationFrame(animate);
+ function sync(){
+  cancelAnimationFrame(frame);previous=0;
+  if(paused||preference.matches){
+   for(const w of wires){w.path.setAttribute('d',w.rest);w.amount=0}
+  }else frame=requestAnimationFrame(draw);
  }
- function scan(from,to,touch){
-  const dx=to.x-from.x,dy=to.y-from.y;
-  for(const wire of wires){
-   const p=wire.points;
-   for(let i=1;i<p.length;i++){
-    const a=p[i-1],b=p[i],ex=b.x-a.x,ey=b.y-a.y;
-    let fraction,direction=1;
-    if(touch){
-     fraction=Math.max(0,Math.min(1,((to.x-a.x)*ex+(to.y-a.y)*ey)/(ex*ex+ey*ey)));
-     if(Math.hypot(a.x+fraction*ex-to.x,a.y+fraction*ey-to.y)>9/mapCamera.z)continue;
-    }else{
-     const det=dx*ey-dy*ex;
-     if(Math.abs(det)<.0001)continue;
-     const ax=a.x-from.x,ay=a.y-from.y;
-     const along=(ax*ey-ay*ex)/det;
-     fraction=(ax*dy-ay*dx)/det;
-     if(along<0||along>1||fraction<0||fraction>1)continue;
-     direction=-Math.sign(det);
-    }
-    pluck(wire,(i-1+fraction)/(p.length-1),direction);break;
-   }
-  }
- }
- const covered=e=>e.target.closest('.mapnode,.mapintro,button');
- viewport.addEventListener('pointermove',e=>{
-  if(e.pointerType==='touch'||e.buttons||covered(e)||!enabled()){previous=null;return}
-  const here=local(e);
-  if(previous)scan(previous,here,false);
-  previous=here;
- });
- viewport.addEventListener('pointerleave',()=>previous=null);
- viewport.addEventListener('wheel',()=>previous=null,{passive:true});
- viewport.addEventListener('pointerdown',e=>{
-  previous=null;
-  tap=e.pointerType==='touch'&&!covered(e)?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;
- });
- viewport.addEventListener('pointerup',e=>{
-  if(tap?.id===e.pointerId && Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<5 && enabled()){
-   const point=local(e);scan(point,point,true);
-  }
-  tap=null;
- });
- viewport.addEventListener('pointercancel',()=>{tap=null;previous=null});
- viewport.addEventListener('focusin',e=>{
-  const node=e.target.closest('.mapnode:focus-visible');
-  if(node)pluck(wires[mapChapters.findIndex(chapter=>node.hash==='#'+chapter.id)],.45,1);
- });
+ viewport.addEventListener('notebook-motion',sync);
+ sync();
 }
-
 
 ;
 const documentPages = {"certificate": [[1300, 1840]], "control": [[1300, 1683], [1300, 1683], [1300, 1683], [1300, 1683], [1300, 1683], [1300, 1683]], "eaton": [[1300, 1839], [1300, 1839], [1300, 1839], [1300, 1839], [1300, 1839]], "faqra": [[1300, 1683], [1300, 1683], [1300, 1683], [1300, 1683], [1300, 1683], [1300, 1683], [1300, 1683], [1300, 1683], [1300, 1683], [1300, 1683]], "laes": [[1300, 1839]], "letter": [[1300, 1838]], "omron": [[1300, 1839], [1300, 1839], [1300, 1839], [1300, 1839], [1300, 1839], [1300, 1839], [1300, 1839], [1300, 1839]], "fyp-final": [[1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754]]};
@@ -433,6 +403,7 @@ function stopScrolling(){
 function motion(){
  stopScrolling();
  const off=paused||preference.matches;
+ main.querySelector('.viewport')?.dispatchEvent(new Event('notebook-motion'));
  syncBenchLoop(off);document.documentElement.classList.toggle('paused',off);
  const button=document.querySelector('#motion');
  button.disabled=preference.matches;button.textContent=preference.matches?'Reduced motion':paused?'Resume motion':'Pause motion';
