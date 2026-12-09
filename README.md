@@ -5,7 +5,7 @@ This repository is a curated portfolio of my academic and internship projects, c
 
 ## Resume
 
-- [Resume / CV](./resume/)
+- Email joesfeir007@gmail.com to request my CV.
 
 ## Featured Projects
 
@@ -18,7 +18,7 @@ This repository is a curated portfolio of my academic and internship projects, c
 
 ## Certifications
 
-- [Certifications and professional development](./certificates/)
+- Certificates and internship letters are available by request at joesfeir007@gmail.com.
 
 ## Contact
 

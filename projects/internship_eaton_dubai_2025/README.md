@@ -6,7 +6,7 @@ Curated, high-level internship documentation highlighting outcomes and formal re
 
 - `internship_report.pdf`: main internship report.
 - `internship_combined_report.pdf`: consolidated report deliverable.
-- `experience_letter.pdf`: official internship experience letter.
+- The experience letter is available by request at joesfeir007@gmail.com.
 
 ## Notes
 
