@@ -3,7 +3,8 @@ const { createHash } = require('node:crypto');
 const inbox = 'joesfeir007@gmail.com';
 const subjects = {
   contact: 'New message', cv: 'CV request', certificates: 'Certificate request',
-  eaton: 'Eaton experience letter request', omron: 'Omron internship certificate request'
+  eaton: 'Eaton experience letter request', omron: 'Omron internship certificate request',
+  pdp: 'Pierre Dammous & Partners internship certificate request'
 };
 
 module.exports = async function contact(req, res) {
