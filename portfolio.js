@@ -34,6 +34,8 @@ function mapMarkup(){
 
 ;
 const mapBreakpoint = matchMedia('(max-width:700px)');
+const touchInput = matchMedia('(pointer: coarse)');
+let touchMapState;
 let mapCamera={x:0,y:0,z:1},mapOpened=false;
 function showMap(){
  const narrow=mapBreakpoint.matches;
@@ -43,6 +45,12 @@ function showMap(){
  main.querySelector('.viewport').dataset.interactive='true';
  document.querySelector('#ink-replay').onclick=()=>{const svg=main.querySelector('.handwriting');svg.replaceWith(svg.cloneNode(true))};
  const vp=main.querySelector('.viewport'),plane=vp.firstChild;
+ if(touchInput.matches){
+  mapOpened=width;
+  bindTouchMap(vp,plane,width,height);
+  attachWireMotion(vp,plane);
+  return;
+ }
  function paint(){const {x,y,z}=mapCamera;plane.style.transform='translate('+vp.clientWidth/2+'px,'+vp.clientHeight/2+'px) scale('+z+') translate('+(-x)+'px,'+(-y)+'px)'}
  let wheelFrame=0,targetX,targetY,previousTime=0;
  function stopPan(){cancelAnimationFrame(wheelFrame);wheelFrame=0;previousTime=0}
@@ -113,7 +121,62 @@ function showMap(){
 }
 
 
-window.addEventListener('resize',()=>{if(!main.querySelector('.viewport'))return;if(mapOpened!==(mapBreakpoint.matches?402:1240))showMap();else main.querySelector('#fit').click()});
+// On touchscreens the browser owns panning, momentum, link activation and pinch zoom.
+function bindTouchMap(view,plane,width,height){
+ const surface=document.createElement('div');
+ surface.className='map-surface';
+ view.dataset.touchMap='true';
+ view.setAttribute('aria-label','Connected notebook. Tap a chapter or zoom in to explore.');
+ view.append(surface);
+ surface.append(plane);
+ const less=main.querySelector('#less'),more=main.querySelector('#more');
+ const maximum=1.8;
+ let scale=1,minimum=1,vw=0,vh=0;
+ function remember(){
+  touchMapState={width,scale,fit:scale===minimum,
+   x:(view.scrollLeft+vw/2)/surface.offsetWidth,
+   y:(view.scrollTop+vh/2)/surface.offsetHeight};
+ }
+ function layout(next,x=.5,y=.5){
+  vw=view.clientWidth;vh=view.clientHeight;
+  minimum=Math.min(vw/width,vh/height,1.2);
+  scale=Math.max(minimum,Math.min(next||minimum,maximum));
+  const w=Math.max(vw,Math.ceil(width*scale)),h=Math.max(vh,Math.ceil(height*scale));
+  surface.style.width=w+'px';surface.style.height=h+'px';
+  plane.style.transform='translate('+((w-width*scale)/2)+'px,'+((h-height*scale)/2)+'px) scale('+scale+')';
+  view.scrollLeft=w*x-vw/2;view.scrollTop=h*y-vh/2;
+  less.disabled=scale===minimum;more.disabled=scale===maximum;
+  remember();
+ }
+ function zoom(factor){remember();layout(scale*factor,touchMapState.x,touchMapState.y)}
+ if(hostedRoutes && !touchMapState && document.referrer.startsWith(location.origin+'/')){
+  try{touchMapState=JSON.parse(sessionStorage.getItem('touch-map-position'))}catch{}
+ }
+ const saved=touchMapState;
+ if(saved?.width===width && [saved.scale,saved.x,saved.y].every(Number.isFinite)){
+  layout(saved.fit?0:saved.scale,saved.x,saved.y);
+ }else layout(0);
+ view.addEventListener('scroll',remember,{passive:true});
+ view.addEventListener('map-resize',()=>{
+  if(view.clientWidth===vw && view.clientHeight===vh)return;
+  layout(touchMapState.fit?0:scale,touchMapState.x,touchMapState.y);
+ });
+ less.onclick=()=>zoom(.8);more.onclick=()=>zoom(1.25);
+ main.querySelector('#fit').onclick=()=>layout(0);
+}
+window.addEventListener('pagehide',()=>{
+ if(hostedRoutes && main.querySelector('[data-touch-map]')){
+  try{sessionStorage.setItem('touch-map-position',JSON.stringify(touchMapState))}catch{}
+ }
+});
+window.addEventListener('resize',()=>{
+ const view=main.querySelector('.viewport');
+ if(!view)return;
+ if(mapOpened!==(mapBreakpoint.matches?402:1240))showMap();
+ else if(view.dataset.touchMap)view.dispatchEvent(new Event('map-resize'));
+ else main.querySelector('#fit').click();
+});
+touchInput.addEventListener('change',()=>{if(main.querySelector('.viewport'))showMap();motion()});
 
 function attachInkTrail(viewport){
  const ns='http://www.w3.org/2000/svg';
@@ -365,6 +428,27 @@ function selectCourtPhoto(index){
  main.querySelector('#court-count').textContent=printNumber(frame)+' / '+printNumber(courtPhotos.length-1);
  if(!paused&&!preference.matches)image.animate([{opacity:.65},{opacity:1}],{duration:180});
 }
+let photoTouch=null,skipPhotoClick=false;
+main.addEventListener('pointerdown',event=>{
+ if(event.pointerType!=='touch')return;
+ skipPhotoClick=false;
+ photoTouch=event.isPrimary && event.target.closest('.court-print')
+  ? {id:event.pointerId,x:event.clientX,y:event.clientY}:null;
+});
+main.addEventListener('pointercancel',()=>{photoTouch=null});
+main.addEventListener('pointerup',event=>{
+ if(photoTouch?.id!==event.pointerId)return;
+ const dx=event.clientX-photoTouch.x,dy=event.clientY-photoTouch.y;
+ photoTouch=null;
+ if(Math.abs(dx)<35 || Math.abs(dx)<Math.abs(dy)*1.4)return;
+ selectCourtPhoto(frame+(dx<0?1:-1));
+ skipPhotoClick=true;
+});
+main.addEventListener('click',event=>{
+ if(skipPhotoClick && event.detail && event.target.closest('.court-print')){
+  event.stopPropagation();skipPhotoClick=false;
+ }
+});
 main.addEventListener('keydown',e=>{
  if(!e.target.closest('.season-album')||!['ArrowRight','ArrowLeft'].includes(e.key))return;
  e.preventDefault();selectCourtPhoto(frame+(e.key==='ArrowRight'?1:-1));
@@ -506,14 +590,46 @@ function stopScrolling(){
  smooth?.destroy();smooth=null;
  readerScrolls.forEach(reader=>reader.destroy());readerScrolls=[];
 }
+// At phone sizes a report reads in the same scroll as the rest of the chapter.
+function configureTouchReaders(){
+ for(const reader of main.querySelectorAll('.paper-reader')){
+  const tools=reader.parentElement.querySelector('.doc-tools');
+  const zoom=tools.querySelector('[data-zoom]');
+  let toggle=tools.querySelector('.reader-toggle');
+  if(!touchInput.matches){
+   reader.classList.remove('inline-report','report-open');
+   toggle?.remove();zoom.hidden=false;
+   continue;
+  }
+  if(reader.classList.contains('inline-report'))continue;
+  reader.classList.add('inline-report');
+  reader.classList.remove('enlarged');
+  zoom.hidden=true;zoom.textContent='Enlarge text';zoom.setAttribute('aria-pressed','false');
+  const count=reader.querySelectorAll('img').length;
+  if(count<2)continue;
+  toggle=document.createElement('button');
+  toggle.type='button';toggle.className='reader-toggle';
+  toggle.textContent='Read all '+count+' pages';
+  toggle.setAttribute('aria-expanded','false');
+  toggle.onclick=()=>{
+   const open=reader.classList.toggle('report-open');
+   toggle.setAttribute('aria-expanded',String(open));
+   toggle.textContent=open?'Back to first page':'Read all '+count+' pages';
+   const dest=open?reader.querySelector('img:nth-child(2)'):reader;
+   dest.scrollIntoView({block:'start',behavior:'instant'});
+  };
+  tools.prepend(toggle);
+ }
+}
 function motion(){
  stopScrolling();
+ configureTouchReaders();
  const off=paused||preference.matches;
  main.querySelector('.viewport')?.dispatchEvent(new Event('notebook-motion'));
  syncBenchLoop(off);document.documentElement.classList.toggle('paused',off);
  const button=document.querySelector('#motion');
  button.disabled=preference.matches;button.textContent=preference.matches?'Reduced motion':paused?'Resume motion':'Pause motion';
- if(off||!window.Lenis)return;
+ if(off||touchInput.matches||!window.Lenis)return;
  const options={autoRaf:true,smoothWheel:true,syncTouch:false,lerp:.1};
  smooth=new Lenis({...options,prevent:node=>node.tagName==='DIALOG'});
  for(const wrapper of main.querySelectorAll('.paper-reader')){
