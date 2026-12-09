@@ -378,7 +378,11 @@ function requestLink(topic, linkText){
  return '<a class="request-link" href="#request-'+topic+'">'+(linkText||label)+'</a>';
 }
 function aboutPage(){
- return back+`<section class="workbench"><h1 tabindex="-1">About Joe Sfeir</h1><div class="report-credit"><p>I learned to draw schematics and assemble distribution boards in my father’s workshop in Lebanon. At the American University of Beirut (AUB), I study electrical and computer engineering. Working on generator controls and a hospital panel made me curious about what happens beyond the panel, across the grid.</p><p>That question led me to <a href="#faqra">model solar and battery storage for Faqra Club</a> and <a href="#laes">propose studying liquid air energy storage in Lebanon</a>. I want to understand how to make electricity more reliable at home.</p>${requestLink('sop','Request my statement of purpose')}</div></section>`;
+ return back+`<section class="workbench about-spread"><h1 tabindex="-1">About Joe Sfeir</h1><div class="about-copy"><p>I learned to draw schematics and assemble distribution boards in my father’s workshop in Lebanon. At the American University of Beirut (AUB), I study electrical and computer engineering. Working on generator controls and a hospital panel made me curious about what happens beyond the panel, across the grid.</p><p>That question led me to <a href="#faqra">model solar and battery storage for Faqra Club</a> and <a href="#laes">propose studying liquid air energy storage in Lebanon</a>. I want to understand how to make electricity more reliable at home.</p>${requestLink('sop','Request my statement of purpose')}</div>
+ <div class="about-keepsake"><figure class="team-print">
+  <img src="media/joe-sfeir-fyp-team-aub.webp" width="960" height="1280" alt="Joe Sfeir and his final-year project team outside AUB’s Ray R. Irani Oxy Engineering Complex.">
+  <figcaption>Our final-year project team</figcaption>
+ </figure><img class="aub-card" src="media/american-university-of-beirut.png" width="600" height="445" alt="American University of Beirut"></div></section>`;
 }
 function contactPage(initial='contact'){
  return back+`<section class="correspondence">
