@@ -1,6 +1,8 @@
 # Joe Sfeir - Engineering Portfolio
 I’m Joe Sfeir, an Electrical and Computer Engineering student focused on control systems, power systems, electronics, and industrial automation.
 
+Explore [Joe Sfeir’s portfolio](https://www.joesfeir.com/), including his [AUB projects and papers](https://www.joesfeir.com/engineering-projects-and-papers.html).
+
 This repository is a curated portfolio of my academic and internship projects, certifications, and resume, built to showcase my growth, capabilities, and readiness for real-world engineering roles.
 
 ## Resume
@@ -24,4 +26,4 @@ This repository is a curated portfolio of my academic and internship projects, c
 
 📍 Beirut, Lebanon  
 📧 joesfeir007@gmail.com
-🔗 [LinkedIn](https://linkedin.com/in/Joe-Sfeir) · [GitHub](https://github.com/Joe-Sfeir) · +961 76 300 011
+🔗 [LinkedIn](https://www.linkedin.com/in/joe-sfeir/) · [GitHub](https://github.com/Joe-Sfeir) · [Instagram](https://www.instagram.com/_joesfeir_/) · [WhatsApp +961 76 300 011](https://wa.me/96176300011)

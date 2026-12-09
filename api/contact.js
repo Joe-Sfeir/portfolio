@@ -2,7 +2,7 @@ const { createHash } = require('node:crypto');
 
 const inbox = 'joesfeir007@gmail.com';
 const subjects = {
-  contact: 'New message', cv: 'CV request', certificates: 'Certificate request',
+  contact: 'New message', cv: 'CV request', sop: 'Statement of purpose request', certificates: 'Certificate request',
   eaton: 'Eaton experience letter request', omron: 'Omron internship certificate request',
   pdp: 'Pierre Dammous & Partners internship certificate request'
 };

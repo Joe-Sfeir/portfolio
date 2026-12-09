@@ -164,3 +164,9 @@ header #motion{margin-left:0}
 .album-nav button{display:grid;place-items:center}.album-nav .ink-arrow{width:20px;height:20px}
 .placement-logo{display:block;width:min(100%,275px);height:auto;mix-blend-mode:multiply}
 .placement h2{margin:8px 0 12px}
+
+
+.social-profiles{display:flex;flex-wrap:wrap;gap:.75rem 1.2rem}
+.report-credit{margin:2.5rem 0 1rem;max-width:68ch}
+.report-credit h2{font-size:clamp(1.2rem,2vw,1.6rem);line-height:1.28}
+.report-credit p{line-height:1.6}
