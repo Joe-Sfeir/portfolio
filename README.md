@@ -25,3 +25,7 @@ This repository is a curated portfolio of my academic and internship projects, c
 📍 Beirut, Lebanon  
 📧 joesfeir007@gmail.com
 🔗 [LinkedIn](https://linkedin.com/in/Joe-Sfeir) · [GitHub](https://github.com/Joe-Sfeir) · +961 76 300 011
+
+### Portfolio contact form
+
+The hosted form posts to the Vercel function at `/api/contact`. In the portfolio project's Vercel environment variables, set `RESEND_API_KEY` to a sending key and `PORTFOLIO_FROM_EMAIL` to an address on a domain verified in Resend. Redeploy after saving. Mail goes to joesfeir007@gmail.com and Reply goes to the visitor. Document requests are reviewed manually. The standalone HTML prepares an email draft when opened from disk.
