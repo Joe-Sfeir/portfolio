@@ -10,7 +10,6 @@ const mapChapters = [
  {id:'basketball', title:'Basketball', image:'rebound.jpg', wide:[465,531,286], small:[55,554,160]},
  {id:'collection', title:'A few more things', wide:[479,794,270], small:[113,728,177]}
 ];
-const mapBreakpoint = matchMedia('(max-width:700px)');
 const wirePaths = {
  wide:['M430 330 Q380 325 268 243','M813 324 Q862 321 972 232',
        'M440 386 Q412 454 286 510','M813 380 Q885 386 983 470',
@@ -19,19 +18,29 @@ const wirePaths = {
         'M89 348 Q52 373 84 426','M305 344 Q338 357 320 395',
         'M183 359 C208 430 214 518 164 572','M222 360 C184 430 253 549 273 628 Q300 702 227 743']
 };
+function mapMarkup(){
+ const connectors=Object.entries(wirePaths).map(([layout,curves])=>{
+  const viewBox=layout==='wide'?'0 0 1240 860':'0 0 402 774';
+  return `<svg class="wires-${layout}" aria-hidden="true" viewBox="${viewBox}"><g fill="none" stroke="var(--blue)" stroke-width="1.4">${curves.map(d=>`<path d="${d}"/>`).join('')}</g></svg>`;
+ }).join('');
+ const nodes=mapChapters.map(({id,title,image,logo,wide,small})=>{
+  const coordinates=[...wide,...small].map((v,i)=>['--x','--y','--w','--sx','--sy','--sw'][i]+':'+v+'px').join(';');
+  const print=image?`<img class="node-art" src="media/${image}" alt="" style="view-transition-name:${id}">`:'';
+  const caption=logo?`<img class="wordmark" src="media/${logo}" alt="${title}">`:title;
+  return `<a class="mapnode node-${id}" style="${coordinates}" href="#${id}">${print}${caption}</a>`;
+ }).join('');
+ return `<div class="viewport" data-lenis-prevent tabindex="0" aria-label="Connected notebook. Drag or use arrow keys to explore."><div class="plane">${connectors}<section class="mapintro"><h1 tabindex="-1">Engineer <span class="skipword">in progress.</span></h1><svg class="handwriting" aria-hidden="true" viewBox="0 0 544 132"><path class="ink-stroke" pathLength="1" d="M1 66C12 60 20 42 21 35C18 30 12 42 10 54C7 71 19 74 31 58" transform="translate(10 0)" style="--delay:0.12s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M24 17l1-2" transform="translate(10 0)" style="--delay:0.44s;--duration:0.12s"/><path class="ink-stroke" pathLength="1" d="M0 65C10 57 16 42 20 34L10 69C22 47 30 30 40 35C51 40 27 69 42 69C49 69 55 62 61 55" transform="translate(39 0)" style="--delay:0.59s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M0 65C8 58 18 40 22 29C21 52 14 87 8 103C2 112-1 105 4 96C12 82 23 74 31 65" transform="translate(131 0)" style="--delay:0.91s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M16 61C23 37 37 29 44 39C54 54 31 79 21 64C29 75 43 68 58 55" transform="translate(131 0)" style="--delay:1.22s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M0 65C11 54 20 33 21 28C22 46 39 34 37 43C35 52 27 67 34 69C40 70 45 62 49 57" transform="translate(188 0)" style="--delay:1.54s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M0 65C12 62 14 39 28 35C47 29 42 58 28 68C11 80 9 54 23 41C31 34 33 46 42 47L53 42" transform="translate(231 0)" style="--delay:1.85s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M0 65C8 60 15 39 28 35C44 31 40 52 28 64C13 78 10 55 24 42C34 31 44 35 43 39L29 91C19 117-1 120 4 104C10 92 34 84 58 59" transform="translate(281 0)" style="--delay:2.17s;--duration:0.46s"/><path class="ink-stroke" pathLength="1" d="M0 65C11 54 20 33 21 28C22 46 39 34 37 43C35 52 27 67 34 69C40 70 45 62 49 57" transform="translate(338 0)" style="--delay:2.66s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M0 64C17 60 35 47 33 39C26 25 9 45 12 61C15 81 38 66 49 54" transform="translate(381 0)" style="--delay:2.98s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M0 65C13 54 25 41 29 31C21 48 46 51 30 67C19 78 10 68 14 65C23 71 39 67 47 57" transform="translate(426 0)" style="--delay:3.29s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M0 65C13 54 25 41 29 31C21 48 46 51 30 67C19 78 10 68 14 65C23 71 39 67 47 57" transform="translate(470 0)" style="--delay:3.60s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M519 68l1-1" style="--delay:3.92s;--duration:.1s"/><path class="ink-stroke" pathLength="1" d="M8 122C140 111 333 121 529 112" style="--delay:4.12s;--duration:.4s;stroke-width:1.6;opacity:.65"/></svg><p><a class="bio-link" href="#about">Joe Sfeir</a> · Electrical &amp; Computer Engineering at <abbr style="text-decoration:none" title="American University of Beirut">AUB</abbr></p><button id="ink-replay">Replay handwriting</button></section>${nodes}</div></div><nav class="mapbar" aria-label="Notebook controls"><button id="less" aria-label="Zoom out">−</button><button id="more" aria-label="Zoom in">+</button><button id="fit">Show all</button></nav>`;
+}
+
+;
+const mapBreakpoint = matchMedia('(max-width:700px)');
 let mapCamera={x:0,y:0,z:1},mapOpened=false;
 function showMap(){
  const narrow=mapBreakpoint.matches;
- const layout=narrow?'small':'wide';
  const width=narrow?402:1240,height=narrow?774:860;
- const paths=wirePaths[layout].map(d=>`<path d="${d}"/>`).join('');
- const nodes=mapChapters.map(({id,title,image,logo,...layouts})=>{
-  const [x,y,width]=layouts[layout];
-  const print=image?`<img class="node-art" src="media/${image}" alt="" style="view-transition-name:${id}">`:'';
-  const caption=logo?`<img class="wordmark" src="media/${logo}" alt="${title}">`:title;
-  return `<a class="mapnode node-${id}" style="left:${x}px;top:${y}px;width:${width}px" href="#${id}">${print}${caption}</a>`;
- }).join('');
- mount(`<div class="viewport" data-lenis-prevent tabindex="0" aria-label="Connected notebook. Drag or use arrow keys to explore."><div class="plane" style="width:${width}px;height:${height}px"><svg aria-hidden="true" viewBox="0 0 ${width} ${height}"><g fill="none" stroke="var(--blue)" stroke-width="1.4">${paths}</g></svg><section class="mapintro"><h1 tabindex="-1">Engineer <span class="skipword">in progress.</span></h1><svg class="handwriting" aria-hidden="true" viewBox="0 0 544 132"><path class="ink-stroke" pathLength="1" d="M1 66C12 60 20 42 21 35C18 30 12 42 10 54C7 71 19 74 31 58" transform="translate(10 0)" style="--delay:0.12s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M24 17l1-2" transform="translate(10 0)" style="--delay:0.44s;--duration:0.12s"/><path class="ink-stroke" pathLength="1" d="M0 65C10 57 16 42 20 34L10 69C22 47 30 30 40 35C51 40 27 69 42 69C49 69 55 62 61 55" transform="translate(39 0)" style="--delay:0.59s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M0 65C8 58 18 40 22 29C21 52 14 87 8 103C2 112-1 105 4 96C12 82 23 74 31 65" transform="translate(131 0)" style="--delay:0.91s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M16 61C23 37 37 29 44 39C54 54 31 79 21 64C29 75 43 68 58 55" transform="translate(131 0)" style="--delay:1.22s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M0 65C11 54 20 33 21 28C22 46 39 34 37 43C35 52 27 67 34 69C40 70 45 62 49 57" transform="translate(188 0)" style="--delay:1.54s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M0 65C12 62 14 39 28 35C47 29 42 58 28 68C11 80 9 54 23 41C31 34 33 46 42 47L53 42" transform="translate(231 0)" style="--delay:1.85s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M0 65C8 60 15 39 28 35C44 31 40 52 28 64C13 78 10 55 24 42C34 31 44 35 43 39L29 91C19 117-1 120 4 104C10 92 34 84 58 59" transform="translate(281 0)" style="--delay:2.17s;--duration:0.46s"/><path class="ink-stroke" pathLength="1" d="M0 65C11 54 20 33 21 28C22 46 39 34 37 43C35 52 27 67 34 69C40 70 45 62 49 57" transform="translate(338 0)" style="--delay:2.66s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M0 64C17 60 35 47 33 39C26 25 9 45 12 61C15 81 38 66 49 54" transform="translate(381 0)" style="--delay:2.98s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M0 65C13 54 25 41 29 31C21 48 46 51 30 67C19 78 10 68 14 65C23 71 39 67 47 57" transform="translate(426 0)" style="--delay:3.29s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M0 65C13 54 25 41 29 31C21 48 46 51 30 67C19 78 10 68 14 65C23 71 39 67 47 57" transform="translate(470 0)" style="--delay:3.60s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M519 68l1-1" style="--delay:3.92s;--duration:.1s"/><path class="ink-stroke" pathLength="1" d="M8 122C140 111 333 121 529 112" style="--delay:4.12s;--duration:.4s;stroke-width:1.6;opacity:.65"/></svg><p><a class="bio-link" href="#about">Joe Sfeir</a> · Electrical &amp; Computer Engineering at <abbr style="text-decoration:none" title="American University of Beirut">AUB</abbr></p><button id="ink-replay">Replay handwriting</button></section>${nodes}</div></div><nav class="mapbar" aria-label="Notebook controls"><button id="less" aria-label="Zoom out">−</button><button id="more" aria-label="Zoom in">+</button><button id="fit">Show all</button></nav>`);
+ const existing=main.querySelector('.viewport');
+ if(!existing || existing.dataset.interactive || location.protocol==='file:')mount(mapMarkup());
+ main.querySelector('.viewport').dataset.interactive='true';
  document.querySelector('#ink-replay').onclick=()=>{const svg=main.querySelector('.handwriting');svg.replaceWith(svg.cloneNode(true))};
  const vp=main.querySelector('.viewport'),plane=vp.firstChild;
  function paint(){const {x,y,z}=mapCamera;plane.style.transform='translate('+vp.clientWidth/2+'px,'+vp.clientHeight/2+'px) scale('+z+') translate('+(-x)+'px,'+(-y)+'px)'}
@@ -161,7 +170,7 @@ function attachInkTrail(viewport){
 // Sample the resting curves once. A broad, slow wave moves each interior
 // point along its normal. The envelope keeps the two ends pinned to the paper.
 function attachWireMotion(viewport,plane){
- const paths=Array.from(plane.querySelector('svg').querySelectorAll('path'));
+ const paths=Array.from(plane.querySelector(mapBreakpoint.matches?'.wires-small':'.wires-wide').querySelectorAll('path'));
  const wires=paths.map((path,index)=>{
   const rest=path.getAttribute('d'), length=path.getTotalLength();
   const count=Math.max(12,Math.ceil(length/12));
@@ -233,7 +242,6 @@ const documentPages = {"control": [[1300, 1683], [1300, 1683], [1300, 1683], [13
 ;
 const socialProfiles = {
  LinkedIn: 'https://www.linkedin.com/in/joe-sfeir/',
- Instagram: 'https://www.instagram.com/_joesfeir_/',
  GitHub: 'https://github.com/Joe-Sfeir'
 };
 const whatsapp = 'https://wa.me/96176300011';
@@ -257,7 +265,6 @@ function routeURL(id) {
  if(!hostedRoutes)return '#'+id;
  let path=hostedRoutes[id]||'/';
  if(id.startsWith('request-'))path=hostedRoutes.contact+'#'+id;
- if(id==='index')path='/#index';
  if(location.protocol==='file:')return path.replace(/^\/(?=#|$)/,'index.html').replace(/^\//,'');
  return path;
 }
@@ -275,11 +282,7 @@ function documentPreview(file, title, original = `media/${file}.pdf`) {
 }
 const photo = (file,caption,portal='') => '<figure><img '+(portal?'style="view-transition-name:'+portal+'" ':'')+'src="media/'+file+'" alt="'+caption+'"><figcaption>'+caption+'</figcaption></figure>';
 const back = '<a class="back" href="#home"><span class="ink-arrow arrow-back" aria-hidden="true"></span> Back to the notebook</a>';
-const cover = (id,sub) => '<a class="print" href="#'+id+'"><img style="view-transition-name:'+id+'" src="media/'+id+'.jpg" alt=""><strong>'+chapters[id]+'</strong><small>'+sub+'</small></a>';
 const row = (id,label) => '<a class="row" href="#'+id+'">'+label+'</a>';
-function home(){
- return '<div class="spread"><section><h1>Joe Sfeir<br><span class="ink">Engineering portfolio.</span></h1><p class="intro">I’m Joe Sfeir, an Electrical & Computer Engineering student at the American University of Beirut (AUB). My work spans power systems, industrial control, and practical software. <a href="#about">About me</a></p></section><div class="prints">'+cover('eaton','Power management')+cover('omron','Robotics & vision')+'</div></div><nav class="index" aria-label="Notebook chapters">'+Object.entries(chapters).map(([id,label],i)=>'<a href="#'+id+'"><i>0'+(i+1)+'</i>'+label+'</a>').join('')+'</nav><a class="maplink" href="#map">Explore the notebook map <span class="ink-arrow arrow-forward" aria-hidden="true"></span></a>';
-}
 const lead=(place,title,description,media='')=>back+'<div class="hero"><section><small>'+place+'</small><h1 tabindex="-1">'+title+'</h1><p>'+description+'</p></section>'+media+'</div>';
 const story=(title,content)=>'<section class="story"><h2>'+title+'</h2>'+content+'</section>';
 function eaton(){
@@ -453,7 +456,7 @@ main.addEventListener('submit',async event=>{
   button.textContent='Send message';
  }
 });
-const pages={about:aboutPage,contact:contactPage,...Object.fromEntries(Object.keys(contactTopics).filter(key=>key!=='contact').map(key=>['request-'+key,()=>contactPage(key)])),map:()=>'',index:home,home,fyp:finalYearProject,eaton,omron,collection,basketball:court,papers:projectsPage};
+const pages={about:aboutPage,contact:contactPage,...Object.fromEntries(Object.keys(contactTopics).filter(key=>key!=='contact').map(key=>['request-'+key,()=>contactPage(key)])),map:()=>'',home:mapMarkup,fyp:finalYearProject,eaton,omron,collection,basketball:court,papers:projectsPage};
 
 ;
 let route='',smooth,paused=localStorage.getItem('notes-motion')==='off',homeScroll=0,origin='',epoch=0;
@@ -523,14 +526,13 @@ function render(){
  const legacy=hostedRoutes && (Object.hasOwn(hostedRoutes,fragment)||fragment==='map'||fragment.startsWith('request-')&&published!=='contact');
  if(legacy){location.replace(routeURL(fragment));return}
  const formVariant=published==='contact' && fragment.startsWith('request-') && Object.hasOwn(pages,fragment);
- const listView=published==='home' && fragment==='index';
  let id=fragment||'home';
- if(hostedRoutes && !formVariant && !listView)id=published;
+ if(hostedRoutes && !formVariant)id=published;
  const next=Object.hasOwn(pages,id)||Object.hasOwn(papers,id)?id:'home';
  if(next===route)return;
  const prev=route,serial=++epoch;if(prev==='home')homeScroll=scrollY;
  stopScrolling();
- function paint(){if(serial!==epoch)return;route=next;document.body.classList.toggle('on-court',next==='basketball');if(next==='map'||next==='home')showMap();else if(!hostedRoutes||prev||next!==published||location.protocol==='file:')mount(Object.hasOwn(pages,next)?pages[next]():paper(next));if(!hostedRoutes)document.title=['home','map','index'].includes(next)?'Joe Sfeir · Portfolio':(chapters[next]||papers[next]?.[0]||(next==='contact'||next.startsWith('request-')?'Contact me':'Portfolio'))+' · Joe Sfeir · Portfolio';scrollTo(0,next==='home'?homeScroll:0);motion();if(prev==='map'&&next!=='home'&&main.querySelector('.back')){main.querySelector('.back').href='#map'}if(prev){const focus=next==='home'?[...main.querySelectorAll('a')].find(a=>a.getAttribute('href')===origin):main.querySelector('h1');(focus||main).focus({preventScroll:true})}}
+ function paint(){if(serial!==epoch)return;route=next;document.body.classList.toggle('on-court',next==='basketball');if(next==='map'||next==='home')showMap();else if(!hostedRoutes||prev||next!==published||location.protocol==='file:')mount(Object.hasOwn(pages,next)?pages[next]():paper(next));if(!hostedRoutes)document.title=['home','map'].includes(next)?'Joe Sfeir · Portfolio':(chapters[next]||papers[next]?.[0]||(next==='contact'||next.startsWith('request-')?'Contact me':'Portfolio'))+' · Joe Sfeir · Portfolio';scrollTo(0,next==='home'?homeScroll:0);motion();if(prev==='map'&&next!=='home'&&main.querySelector('.back')){main.querySelector('.back').href='#map'}if(prev){const focus=next==='home'?[...main.querySelectorAll('a')].find(a=>a.getAttribute('href')===origin):main.querySelector('h1');(focus||main).focus({preventScroll:true})}}
  if(prev&&document.startViewTransition&&!paused&&!preference.matches)document.startViewTransition(paint);else paint();
 }
 if(hostedRoutes && location.protocol==='file:'){

@@ -170,3 +170,16 @@ header #motion{margin-left:0}
 .report-credit{margin:2.5rem 0 1rem;max-width:68ch}
 .report-credit h2{font-size:clamp(1.2rem,2vw,1.6rem);line-height:1.28}
 .report-credit p{line-height:1.6}
+
+.viewport {container-type:size}
+.plane {width:1240px;height:860px;--map-fit:min(calc(100cqw / 1240px),calc(100cqh / 860px),1.2)}
+.plane .mapnode {left:var(--x);top:var(--y);width:var(--w)}
+.plane .wires-small {display:none}
+.viewport:not([data-interactive]) .plane {left:50%;top:50%;transform:scale(var(--map-fit,1)) translate(-50%,-50%)}
+main:has(.viewport:not([data-interactive])) :is(.mapbar,#ink-replay) {visibility:hidden}
+@media(max-width:700px){
+ .plane {width:402px;height:774px;--map-fit:min(calc(100cqw / 402px),calc(100cqh / 774px),1.2)}
+ .plane .mapnode {left:var(--sx);top:var(--sy);width:var(--sw)}
+ .plane .wires-small {display:block}
+ .plane .wires-wide {display:none}
+}

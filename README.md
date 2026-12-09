@@ -26,4 +26,4 @@ This repository is a curated portfolio of my academic and internship projects, c
 
 📍 Beirut, Lebanon  
 📧 joesfeir007@gmail.com
-🔗 [LinkedIn](https://www.linkedin.com/in/joe-sfeir/) · [GitHub](https://github.com/Joe-Sfeir) · [Instagram](https://www.instagram.com/_joesfeir_/) · [WhatsApp +961 76 300 011](https://wa.me/96176300011)
+🔗 [LinkedIn](https://www.linkedin.com/in/joe-sfeir/) · [GitHub](https://github.com/Joe-Sfeir) · [WhatsApp +961 76 300 011](https://wa.me/96176300011)
