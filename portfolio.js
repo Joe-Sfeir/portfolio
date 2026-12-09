@@ -293,11 +293,21 @@ function omron(){
 }
 const papers={
  copter:['1-DOF copter','Control systems · EECE 460','How do you hold a propeller-driven arm at a chosen angle? Elie Jbeily, Nadim Matta and I modeled the arm, identified its response and tested two controllers on the hardware.','Our lag–lead compensator looked promising in simulation. On the rig, sensor noise made it slower to recover from disturbances. We selected a filtered PID controller for the final design.'],
- faqra:['Faqra Club microgrid','Feasibility study · EECE 675','Elie Jbeily and I modeled a year of power supply at Faqra Club. We reconstructed hourly demand and used measured feeder availability to size a PV array and battery alongside existing diesel generation.','The optimized scenario combined about 1 MWp of PV with 2.6 MWh of storage. The model projected a 40% reduction in annualized supply cost relative to the baseline. These are modeled outcomes.'],
+ faqra:['Faqra Club microgrid','Feasibility study · EECE 675','How much solar and battery storage would a Lebanese ski resort need to carry it through a busy winter week? Elie Jbeily and I modeled a year at Faqra Club, where the public feeder averaged 8.1 hours of supply per day.'],
  control:['Communication & control','Technical paper · EECE 675','How current does a battery measurement need to be before a supervisory controller can trust it? Our paper examines a published grid-connected PV–wind–battery system.','We compared communication options and used a measurement-age model to bound changes in state of charge between updates.'],
  laes:['Liquid air energy storage','Research proposal · Spring 2027','Elie Jbeily and I proposed studying liquid air energy storage for renewable integration in Lebanon under Prof. Sami Karaki.','The proposed work asks how system design and operating conditions affect the technology’s performance and cost.']
 };
+function faqraStudy(){
+ const [title,label,intro]=papers.faqra;
+ return lead(label,title,intro)+
+  story('Estimating demand without meter readings','<p>We had hourly records for the Faqra feeder, but no meter readings from the club itself. We built the demand profile from 12 groups of loads, including chalets, ski lifts, road lighting and water pumps. We varied occupancy and equipment use across low, base and high demand scenarios, then matched demand and supply for each of the year’s 8,760 hours.</p>')+
+  story('Why keep the diesel generators?','<p>December through March accounted for 46% of annual demand and only 22% of the available solar energy. In our summer simulation, solar charged the battery by midday and the battery carried the load overnight. On busy ski days, the generators supplied much of the load during grid outages.</p>'+
+   '<figure class="dispatch-figure"><img src="media/faqra-winter-summer-dispatch.png" width="1036" height="964" loading="lazy" alt="Two hourly dispatch charts. Diesel fills gaps in the January ski week. In August, daytime solar charges the battery for overnight demand."><figcaption>Figure 7 from our report. Shading marks grid outages. Battery charging appears below zero. Joe Sfeir and Elie Jbeily.</figcaption></figure>')+
+  story('What the model predicts','<p>The base case paired 976 kWp of solar with a 2,623 kWh battery and kept the existing generators as backup. It served every modeled hour and cut annualized cost from $498,890 to $299,859, a 39.9% saving against grid and diesel alone.</p><p>Fuel price changed what we would build. At $0.60 per litre of diesel, the least-cost design shrank to 491 kWp of solar and 726 kWh of storage. Metered demand and the actual generators’ operating limits would be important checks before an investment decision.</p>')+
+  reportCredit('faqra')+documentPreview('faqra',title)+row('papers','All projects & papers');
+}
 function paper(id){
+ if(id==='faqra')return faqraStudy();
  if(id==='copter')return lead(papers.copter[1],papers.copter[0],papers.copter[2],photo('copter-diagram.webp','The arm, counterweight and thrust force from our free-body diagram.'))+
  story('From simulation to the rig','<p>'+papers.copter[3]+'</p>')+reportCredit(id)+documentPreview('copter','EECE 460 final report','projects/aero_pendulum_control_eece460/final_report.pdf')+row('papers','All projects & papers');
  const [title,label,intro,body]=papers[id];return lead(label,title,intro)+story(id==='laes'?'Research question':'Inside the report','<p>'+body+'</p>'+reportCredit(id)+documentPreview(id,title))+row('papers','All projects & papers')}

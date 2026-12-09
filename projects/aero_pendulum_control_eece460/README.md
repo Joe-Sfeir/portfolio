@@ -2,6 +2,8 @@
 
 Control-systems project for a 1-DOF aeropendulum, covering modeling, identification, and controller design.
 
+Read the [1-DOF copter case study and original report](https://www.joesfeir.com/one-dof-copter-control.html) by Joe Sfeir, Elie Jbeily and Nadim Matta.
+
 ## Contents
 
 - `final_report.pdf`: complete technical report.

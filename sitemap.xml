@@ -53,6 +53,9 @@
     <image:image>
       <image:loc>https://www.joesfeir.com/media/faqra-diagram.png</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://www.joesfeir.com/media/faqra-winter-summer-dispatch.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.joesfeir.com/microgrid-communication-and-control.html</loc>

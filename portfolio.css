@@ -183,3 +183,5 @@ main:has(.viewport:not([data-interactive])) :is(.mapbar,#ink-replay) {visibility
  .plane .wires-small {display:block}
  .plane .wires-wide {display:none}
 }
+
+.dispatch-figure{max-width:36rem;margin:1.5rem auto}.dispatch-figure img{display:block;width:100%;height:auto}
