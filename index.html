@@ -170,6 +170,7 @@ function showMap(){
   if(!wheelFrame)wheelFrame=requestAnimationFrame(glide);
  };
  attachInkTrail(vp);
+ attachWirePlucks(vp,plane);
  vp.onkeydown=e=>{const delta={ArrowLeft:[-70,0],ArrowRight:[70,0],ArrowUp:[0,-70],ArrowDown:[0,70]}[e.key];if(delta){e.preventDefault();pan(...delta)}};
  function fullyVisible(a){const box=a.getBoundingClientRect(),view=vp.getBoundingClientRect();return box.left>=view.left && box.right<=view.right && box.top>=view.top && box.bottom<=view.bottom}
  vp.onfocusin=e=>{const a=e.target.closest('.mapnode');if(a && a.matches(":focus-visible") && !fullyVisible(a)){mapCamera.x=a.offsetLeft+a.offsetWidth/2;mapCamera.y=a.offsetTop+a.offsetHeight/2;paint()}};
@@ -230,6 +231,105 @@ function attachInkTrail(viewport){
  viewport.addEventListener('pointerleave',clear);
  viewport.addEventListener('pointercancel',clear);
 }
+
+// Work in the map's own coordinates so hit testing follows pan and zoom.
+function attachWirePlucks(viewport,plane){
+ const svg=plane.querySelector('svg');
+ const wires=Array.from(svg.querySelectorAll('path'),path=>{
+  const length=path.getTotalLength(),count=Math.max(16,Math.ceil(length/5));
+  const points=Array.from({length:count+1},(_,i)=>path.getPointAtLength(length*i/count));
+  const normals=points.map((_,i)=>{
+   const a=points[Math.max(0,i-1)],b=points[Math.min(count,i+1)];
+   const dx=b.x-a.x,dy=b.y-a.y,span=Math.hypot(dx,dy);
+   return {x:-dy/span,y:dx/span};
+  });
+  return {path,rest:path.getAttribute('d'),length,points,normals,start:null};
+ });
+ let previous=null,frame=0,tap=null;
+ const enabled=()=>!paused&&!preference.matches;
+ function local(event){
+  const matrix=svg.getScreenCTM();
+  return new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
+ }
+ function animate(now){
+  frame=0;
+  for(const wire of wires){
+   if(wire.start===null)continue;
+   const t=Math.max(0,(now-wire.start)/680);
+   if(t>=1||!enabled()||!viewport.isConnected){
+    wire.path.setAttribute('d',wire.rest);wire.start=null;continue;
+   }
+   const count=wire.points.length-1;
+   const center=wire.origin+(1-wire.origin)*t;
+   const amplitude=wire.direction*Math.min(13,wire.length*.09)*Math.min(1,t*18)*(1-t)**1.6;
+   const displaced=wire.points.map((p,i)=>{
+    const u=i/count,dist=(u-center)*wire.length/28;
+    const offset=amplitude*Math.sin(dist*2.1)*Math.exp(-dist*dist*.57)*Math.sin(Math.PI*u);
+    return {x:p.x+offset*wire.normals[i].x,y:p.y+offset*wire.normals[i].y};
+   });
+   let d='M'+displaced[0].x+' '+displaced[0].y;
+   for(let i=1;i<count;i++){
+    const p=displaced[i],q=displaced[i+1];
+    d+=' Q'+p.x+' '+p.y+' '+(p.x+q.x)/2+' '+(p.y+q.y)/2;
+   }
+   wire.path.setAttribute('d',d+' L'+displaced[count].x+' '+displaced[count].y);
+   if(!frame)frame=requestAnimationFrame(animate);
+  }
+ }
+ function pluck(wire,origin,direction){
+  if(!wire||!enabled()||wire.start!==null)return;
+  wire.start=performance.now();wire.origin=origin;wire.direction=direction;
+  if(!frame)frame=requestAnimationFrame(animate);
+ }
+ function scan(from,to,touch){
+  const dx=to.x-from.x,dy=to.y-from.y;
+  for(const wire of wires){
+   const p=wire.points;
+   for(let i=1;i<p.length;i++){
+    const a=p[i-1],b=p[i],ex=b.x-a.x,ey=b.y-a.y;
+    let fraction,direction=1;
+    if(touch){
+     fraction=Math.max(0,Math.min(1,((to.x-a.x)*ex+(to.y-a.y)*ey)/(ex*ex+ey*ey)));
+     if(Math.hypot(a.x+fraction*ex-to.x,a.y+fraction*ey-to.y)>9/mapCamera.z)continue;
+    }else{
+     const det=dx*ey-dy*ex;
+     if(Math.abs(det)<.0001)continue;
+     const ax=a.x-from.x,ay=a.y-from.y;
+     const along=(ax*ey-ay*ex)/det;
+     fraction=(ax*dy-ay*dx)/det;
+     if(along<0||along>1||fraction<0||fraction>1)continue;
+     direction=-Math.sign(det);
+    }
+    pluck(wire,(i-1+fraction)/(p.length-1),direction);break;
+   }
+  }
+ }
+ const covered=e=>e.target.closest('.mapnode,.mapintro,button');
+ viewport.addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch'||e.buttons||covered(e)||!enabled()){previous=null;return}
+  const here=local(e);
+  if(previous)scan(previous,here,false);
+  previous=here;
+ });
+ viewport.addEventListener('pointerleave',()=>previous=null);
+ viewport.addEventListener('wheel',()=>previous=null,{passive:true});
+ viewport.addEventListener('pointerdown',e=>{
+  previous=null;
+  tap=e.pointerType==='touch'&&!covered(e)?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;
+ });
+ viewport.addEventListener('pointerup',e=>{
+  if(tap?.id===e.pointerId && Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<5 && enabled()){
+   const point=local(e);scan(point,point,true);
+  }
+  tap=null;
+ });
+ viewport.addEventListener('pointercancel',()=>{tap=null;previous=null});
+ viewport.addEventListener('focusin',e=>{
+  const node=e.target.closest('.mapnode:focus-visible');
+  if(node)pluck(wires[mapChapters.findIndex(chapter=>node.hash==='#'+chapter.id)],.45,1);
+ });
+}
+
 
 ;
 const documentPages = {"certificate": [[1300, 1840]], "control": [[1300, 1683], [1300, 1683], [1300, 1683], [1300, 1683], [1300, 1683], [1300, 1683]], "eaton": [[1300, 1839], [1300, 1839], [1300, 1839], [1300, 1839], [1300, 1839]], "faqra": [[1300, 1683], [1300, 1683], [1300, 1683], [1300, 1683], [1300, 1683], [1300, 1683], [1300, 1683], [1300, 1683], [1300, 1683], [1300, 1683]], "laes": [[1300, 1839]], "letter": [[1300, 1838]], "omron": [[1300, 1839], [1300, 1839], [1300, 1839], [1300, 1839], [1300, 1839], [1300, 1839], [1300, 1839], [1300, 1839]], "fyp-final": [[1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754], [1240, 1754]]};
