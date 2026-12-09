@@ -2,7 +2,7 @@ const { createHash } = require('node:crypto');
 
 const inbox = 'joesfeir007@gmail.com';
 const subjects = {
-  contact: 'Portfolio enquiry', cv: 'CV request', certificates: 'Certificate request',
+  contact: 'New message', cv: 'CV request', certificates: 'Certificate request',
   eaton: 'Eaton experience letter request', omron: 'Omron internship certificate request'
 };
 
@@ -23,14 +23,15 @@ module.exports = async function contact(req, res) {
   if (topic === 'contact' ? !message.trim() : !shortLine(phone, 40) || !/\d/.test(phone) || !shortLine(workplace, 140)) return res.status(400).end();
   const key = process.env.RESEND_API_KEY, from = process.env.PORTFOLIO_FROM_EMAIL;
   if (!key || !from) return res.status(503).end();
-  const text = [subjects[topic], 'Reply email: ' + email, ...(topic === 'contact' ? [] :
+  const subject = '[Joe Sfeir Portfolio] ' + subjects[topic];
+  const text = ['Someone contacted you through your portfolio.', 'Topic: ' + subjects[topic], 'Reply email: ' + email, ...(topic === 'contact' ? [] :
     ['Phone: ' + phone, 'Workplace: ' + workplace]), message.trim()].filter(Boolean).join('\n\n');
   const hash = createHash('sha256').update(requestId + '\n' + text).digest('hex');
   try {
     const result = await fetch('https://api.resend.com/emails', {
       method: 'POST', signal: AbortSignal.timeout(10000),
       headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', 'Idempotency-Key': hash },
-      body: JSON.stringify({ from, to: [inbox], reply_to: email, subject: subjects[topic], text })
+      body: JSON.stringify({ from, to: [inbox], reply_to: email, subject, text })
     });
     if (result.ok && (await result.json()).id) return res.status(200).json({ sent: true });
     return res.status(result.status === 429 ? 429 : 502).end();
