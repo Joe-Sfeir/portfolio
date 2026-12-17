@@ -5,11 +5,20 @@
     <image:image>
       <image:loc>https://www.joesfeir.com/media/joe-sfeir-portfolio.png</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://www.joesfeir.com/media/joe-sfeir-eaton-internship.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.joesfeir.com/media/joe-sfeir-omron-team-dubai.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.joesfeir.com/media/joe-sfeir-tadamon-zouk-rebound.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.joesfeir.com/eaton-internship.html</loc>
     <image:image>
-      <image:loc>https://www.joesfeir.com/media/eaton.jpg</image:loc>
+      <image:loc>https://www.joesfeir.com/media/joe-sfeir-eaton-internship.jpg</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://www.joesfeir.com/media/hmi.png</image:loc>
@@ -18,10 +27,7 @@
   <url>
     <loc>https://www.joesfeir.com/omron-internship.html</loc>
     <image:image>
-      <image:loc>https://www.joesfeir.com/media/omron-robot.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.joesfeir.com/media/omron.jpg</image:loc>
+      <image:loc>https://www.joesfeir.com/media/joe-sfeir-omron-scara-robot.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -72,7 +78,7 @@
   <url>
     <loc>https://www.joesfeir.com/tadamon-zouk-basketball.html</loc>
     <image:image>
-      <image:loc>https://www.joesfeir.com/media/rebound.jpg</image:loc>
+      <image:loc>https://www.joesfeir.com/media/joe-sfeir-tadamon-zouk-rebound.jpg</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://www.joesfeir.com/media/court-jersey.jpg</image:loc>
@@ -90,7 +96,7 @@
       <image:loc>https://www.joesfeir.com/media/court-white.jpg</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.joesfeir.com/media/court-portrait.jpg</image:loc>
+      <image:loc>https://www.joesfeir.com/media/joe-sfeir-tadamon-zouk-court-portrait.jpg</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://www.joesfeir.com/media/court-timeout.jpg</image:loc>
@@ -110,6 +116,9 @@
   </url>
   <url>
     <loc>https://www.joesfeir.com/about-joe-sfeir.html</loc>
+    <image:image>
+      <image:loc>https://www.joesfeir.com/media/joe-sfeir-tadamon-zouk-court-portrait.jpg</image:loc>
+    </image:image>
     <image:image>
       <image:loc>https://www.joesfeir.com/media/joe-sfeir-fyp-team-aub.webp</image:loc>
     </image:image>

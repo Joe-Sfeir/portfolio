@@ -3,11 +3,11 @@ const notebookRoutes={"home": "/", "eaton": "/eaton-internship.html", "omron": "
 
 ;
 const mapChapters = [
- {id:'eaton', title:'Eaton', image:'eaton.jpg', logo:'eaton-logo.svg', wide:[122,40,198], small:[27,16,106]},
- {id:'omron', title:'Omron', image:'omron.jpg', logo:'omron-logo.png', wide:[850,56,273], small:[210,32,163]},
+ {id:'eaton', title:'Eaton', image:'joe-sfeir-eaton-internship.jpg', logo:'eaton-logo.svg', wide:[122,40,198], small:[27,16,106]},
+ {id:'omron', title:'Omron', image:'joe-sfeir-omron-team-dubai.jpg', logo:'omron-logo.png', wide:[850,56,273], small:[210,32,163]},
  {id:'papers', title:'Projects & papers', image:'faqra-diagram.png', wide:[52,457,308], small:[12,411,170]},
  {id:'fyp', title:'Final year project', image:'pages/fyp-final/1.webp', wide:[923,402,192], small:[243,374,133]},
- {id:'basketball', title:'Basketball', image:'rebound.jpg', wide:[465,531,286], small:[55,554,160]},
+ {id:'basketball', title:'Basketball', image:'joe-sfeir-tadamon-zouk-rebound.jpg', wide:[465,531,286], small:[55,554,160]},
  {id:'collection', title:'A few more things', wide:[479,794,270], small:[113,728,177]}
 ];
 const wirePaths = {
@@ -23,11 +23,12 @@ function mapMarkup(){
   const viewBox=layout==='wide'?'0 0 1240 860':'0 0 402 774';
   return `<svg class="wires-${layout}" aria-hidden="true" viewBox="${viewBox}"><g fill="none" stroke="var(--blue)" stroke-width="1.4">${curves.map(d=>`<path d="${d}"/>`).join('')}</g></svg>`;
  }).join('');
+ const photoLabels={eaton:'Joe Sfeir with the Eaton internship team',omron:'Joe Sfeir with the Omron team in Dubai',basketball:'Joe Sfeir reaching for a rebound for Tadamon Zouk'};
  const nodes=mapChapters.map(({id,title,image,logo,wide,small})=>{
   const coordinates=[...wide,...small].map((v,i)=>['--x','--y','--w','--sx','--sy','--sw'][i]+':'+v+'px').join(';');
-  const print=image?`<img class="node-art" src="media/${image}" alt="" style="view-transition-name:${id}">`:'';
+  const print=image?`<img class="node-art" src="media/${image}" alt="${photoLabels[id]||''}" style="view-transition-name:${id}">`:'';
   const caption=logo?`<img class="wordmark" src="media/${logo}" alt="${title}">`:title;
-  return `<a class="mapnode node-${id}" style="${coordinates}" href="#${id}">${print}${caption}</a>`;
+  return `<a aria-label="${title}" class="mapnode node-${id}" style="${coordinates}" href="#${id}">${print}${caption}</a>`;
  }).join('');
  return `<div class="viewport" data-lenis-prevent tabindex="0" aria-label="Connected notebook. Drag or use arrow keys to explore."><div class="plane">${connectors}<section class="mapintro"><h1 tabindex="-1">Engineer <span class="skipword">in progress.</span></h1><svg class="handwriting" aria-hidden="true" viewBox="0 0 544 132"><path class="ink-stroke" pathLength="1" d="M1 66C12 60 20 42 21 35C18 30 12 42 10 54C7 71 19 74 31 58" transform="translate(10 0)" style="--delay:0.12s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M24 17l1-2" transform="translate(10 0)" style="--delay:0.44s;--duration:0.12s"/><path class="ink-stroke" pathLength="1" d="M0 65C10 57 16 42 20 34L10 69C22 47 30 30 40 35C51 40 27 69 42 69C49 69 55 62 61 55" transform="translate(39 0)" style="--delay:0.59s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M0 65C8 58 18 40 22 29C21 52 14 87 8 103C2 112-1 105 4 96C12 82 23 74 31 65" transform="translate(131 0)" style="--delay:0.91s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M16 61C23 37 37 29 44 39C54 54 31 79 21 64C29 75 43 68 58 55" transform="translate(131 0)" style="--delay:1.22s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M0 65C11 54 20 33 21 28C22 46 39 34 37 43C35 52 27 67 34 69C40 70 45 62 49 57" transform="translate(188 0)" style="--delay:1.54s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M0 65C12 62 14 39 28 35C47 29 42 58 28 68C11 80 9 54 23 41C31 34 33 46 42 47L53 42" transform="translate(231 0)" style="--delay:1.85s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M0 65C8 60 15 39 28 35C44 31 40 52 28 64C13 78 10 55 24 42C34 31 44 35 43 39L29 91C19 117-1 120 4 104C10 92 34 84 58 59" transform="translate(281 0)" style="--delay:2.17s;--duration:0.46s"/><path class="ink-stroke" pathLength="1" d="M0 65C11 54 20 33 21 28C22 46 39 34 37 43C35 52 27 67 34 69C40 70 45 62 49 57" transform="translate(338 0)" style="--delay:2.66s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M0 64C17 60 35 47 33 39C26 25 9 45 12 61C15 81 38 66 49 54" transform="translate(381 0)" style="--delay:2.98s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M0 65C13 54 25 41 29 31C21 48 46 51 30 67C19 78 10 68 14 65C23 71 39 67 47 57" transform="translate(426 0)" style="--delay:3.29s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M0 65C13 54 25 41 29 31C21 48 46 51 30 67C19 78 10 68 14 65C23 71 39 67 47 57" transform="translate(470 0)" style="--delay:3.60s;--duration:0.28s"/><path class="ink-stroke" pathLength="1" d="M519 68l1-1" style="--delay:3.92s;--duration:.1s"/><path class="ink-stroke" pathLength="1" d="M8 122C140 111 333 121 529 112" style="--delay:4.12s;--duration:.4s;stroke-width:1.6;opacity:.65"/></svg><p><a class="bio-link" href="#about">Joe Sfeir</a> · Electrical &amp; Computer Engineering at <abbr style="text-decoration:none" title="American University of Beirut">AUB</abbr></p><button id="ink-replay">Replay handwriting</button></section>${nodes}</div></div><nav class="mapbar" aria-label="Notebook controls"><button id="less" aria-label="Zoom out">−</button><button id="more" aria-label="Zoom in">+</button><button id="fit">Show all</button></nav>`;
 }
@@ -349,10 +350,10 @@ const row = (id,label) => '<a class="row" href="#'+id+'">'+label+'</a>';
 const lead=(place,title,description,media='')=>back+'<div class="hero"><section><small>'+place+'</small><h1 tabindex="-1">'+title+'</h1><p>'+description+'</p></section>'+media+'</div>';
 const story=(title,content)=>'<section class="story"><h2>'+title+'</h2>'+content+'</section>';
 function eaton(){
- return lead('December 2025 – January 2026','Eaton','I designed and simulated an automatic transfer and load-management system for the Eaton XC-204 PLC.',photo('eaton.jpg','Joe Sfeir with the Eaton internship team.','eaton'))+story('One utility feed. Two generators.','<p>When the utility supply fails, the controller has to choose a backup generator. I used a power meter over Modbus RTU to inform that decision, then programmed the transfer sequence in CODESYS. The two generators were rated at 100 and 200 kVA.</p>'+photo('hmi.png','CODESYS simulation from my final project report, showing a utility failure.')+'<p>In this test, the controller selected Generator 1 based on the load, synchronized it, and closed the breaker. The visualization let me inspect the sequence and the resulting source state.</p><div class="links">'+documentPreview('eaton','Eaton project report')+'</div>')+requestLink('eaton')+row('omron','Next field note · Omron');
+ return lead('December 2025 – January 2026','Eaton','I designed and simulated an automatic transfer and load-management system for the Eaton XC-204 PLC.',photo('joe-sfeir-eaton-internship.jpg','Joe Sfeir with the Eaton internship team.','eaton'))+story('One utility feed. Two generators.','<p>When the utility supply fails, the controller has to choose a backup generator. I used a power meter over Modbus RTU to inform that decision, then programmed the transfer sequence in CODESYS. The two generators were rated at 100 and 200 kVA.</p>'+photo('hmi.png','CODESYS simulation from my final project report, showing a utility failure.')+'<p>In this test, the controller selected Generator 1 based on the load, synchronized it, and closed the breaker. The visualization let me inspect the sequence and the resulting source state.</p><div class="links">'+documentPreview('eaton','Eaton project report')+'</div>')+requestLink('eaton')+row('omron','Next field note · Omron');
 }
 function omron(){
- return lead('Dubai · 18 May – 31 July 2026','Omron','During ten weeks with Omron Industrial Automation, I worked on SCARA robotics, PLC and sensor integration, and vision-guided tracking.',photo('omron-robot.jpg','Joe Sfeir with the SCARA robot in the Omron automation lab in Dubai.','omron'))+story('Following a moving part','<p>I moved from simulated robot motion to physical sensors and pick-and-place work. Vision-guided tracking introduced another constraint: the robot had to coordinate its movement with the part it was following. A separate inspection exercise combined a variable-frequency drive with a fast-spinning object.</p><video controls preload="none" poster="media/omron-robot.jpg" aria-label="Omron final internship presentation"><source src="media/omron.mp4" type="video/mp4"></video><figcaption>My narrated final internship presentation.</figcaption><div class="links">'+documentPreview('omron','Omron internship report')+requestLink('omron')+'</div>');
+ return lead('Dubai · 18 May – 31 July 2026','Omron','During ten weeks with Omron Industrial Automation, I worked on SCARA robotics, PLC and sensor integration, and vision-guided tracking.',photo('joe-sfeir-omron-scara-robot.jpg','Joe Sfeir with the SCARA robot in the Omron automation lab in Dubai.','omron'))+story('Following a moving part','<p>I moved from simulated robot motion to physical sensors and pick-and-place work. Vision-guided tracking introduced another constraint: the robot had to coordinate its movement with the part it was following. A separate inspection exercise combined a variable-frequency drive with a fast-spinning object.</p><video controls preload="none" poster="media/joe-sfeir-omron-scara-robot.jpg" aria-label="Omron final internship presentation"><source src="media/omron.mp4" type="video/mp4"></video><figcaption>My narrated final internship presentation.</figcaption><div class="links">'+documentPreview('omron','Omron internship report')+requestLink('omron')+'</div>');
 }
 const papers={
  copter:['1-DOF copter','Control systems · EECE 460','How do you hold a propeller-driven arm at a chosen angle? Elie Jbeily, Nadim Matta and I modeled the arm, identified its response and tested two controllers on the hardware.','Our lag–lead compensator looked promising in simulation. On the rig, sensor noise made it slower to recover from disturbances. We selected a filtered PID controller for the final design.'],
@@ -398,33 +399,35 @@ function collection(){
  <h2 class="shelf-title">Documents by request</h2><div class="doc-requests">${requestLink('cv')}${requestLink('certificates')}${requestLink('sop','Request my statement of purpose')}</div></section></div></section>`;
 }
 const courtPhotos = [
- ['rebound','Joe Sfeir reaching for a rebound in Tadamon Zouk’s white number 73 jersey.'],
- ['court-jersey','My red J. Sfeir jersey, alongside my teammates.'],
- ['court-overhead','Holding the ball overhead against a defender in red.'],
- ['team-huddle','The team gathered shoulder to shoulder on court.'],
- ['court-sideline','A sideline profile in the white jersey.'],
- ['court-white','Lined up in white in front of the blue stands.'],
- ['court-portrait','Joe Sfeir courtside in his red Tadamon Zouk jersey.'],
- ['court-timeout','The team bringing hands together around number 73.']
+ ['joe-sfeir-tadamon-zouk-rebound','Joe Sfeir reaching for a rebound in Tadamon Zouk’s white number 73 jersey.'],
+ ['court-jersey','Joe Sfeir in his red number 73 jersey alongside Tadamon Zouk teammates.'],
+ ['court-overhead','Joe Sfeir holding the ball overhead against a defender in red.'],
+ ['team-huddle','Tadamon Zouk players gathered shoulder to shoulder on court.'],
+ ['court-sideline','Joe Sfeir on the sideline in Tadamon Zouk’s white jersey.'],
+ ['court-white','Tadamon Zouk players lined up in white in front of the blue stands.'],
+ ['joe-sfeir-tadamon-zouk-court-portrait','Joe Sfeir courtside in his red Tadamon Zouk jersey.'],
+ ['court-timeout','Tadamon Zouk players bringing hands together around Joe Sfeir, number 73.']
 ];
 let frame=0;
 const printNumber=n=>String(n+1).padStart(2,'0');
 function court(){
- const [file,description]=courtPhotos[frame];
+ const photos=courtPhotos.map(([file,description],i)=>
+  `<img ${i===frame?'id="court-image"':'loading="lazy"'} src="media/${file}.jpg" alt="${description}">`
+ ).join('');
  return back+`<section class="season" aria-label="Basketball season album">
  <div class="season-intro"><p class="season-tag">Basketball · Summer 2025</p><h1 tabindex="-1">Number <span>73</span></h1><p class="season-note">One season with Tadamon Zouk in Lebanon’s second division, alongside my engineering studies at AUB.</p><p class="season-sign">Joe Sfeir</p></div>
  <section class="season-album" aria-label="Basketball photographs"><div class="court-lines" aria-hidden="true"></div>
  <div class="album-head"><span>Tadamon Zouk</span><span>Season album</span></div>
- <div class="album-stage"><button class="court-print" data-step="1" type="button" aria-label="Show next basketball photo"><img id="court-image" src="media/${file}.jpg" alt="${description}"></button></div>
+ <div class="album-stage"><button class="court-print" data-step="1" type="button" aria-label="Show next basketball photo">${photos}</button></div>
  <div class="album-nav"><button data-step="-1" type="button" aria-label="Previous photo"><span class="ink-arrow arrow-back" aria-hidden="true"></span></button><div aria-live="polite"><small id="court-count">${printNumber(frame)} / ${printNumber(courtPhotos.length-1)}</small></div><button data-step="1" type="button" aria-label="Next photo"><span class="ink-arrow arrow-forward" aria-hidden="true"></span></button></div></section>
  </section>`;
 }
 function selectCourtPhoto(index){
  frame=(index+courtPhotos.length)%courtPhotos.length;
- const image=main.querySelector('#court-image');
- const path='media/'+courtPhotos[frame][0]+'.jpg';
- image.src=typeof localMedia==='function'?localMedia(path):path;
- image.alt=courtPhotos[frame][1];
+ const photos=main.querySelectorAll('.court-print img');
+ main.querySelector('#court-image').removeAttribute('id');
+ const image=photos[frame];
+ image.id='court-image';
  main.querySelector('#court-count').textContent=printNumber(frame)+' / '+printNumber(courtPhotos.length-1);
  if(!paused&&!preference.matches)image.animate([{opacity:.65},{opacity:1}],{duration:180});
 }
@@ -463,7 +466,7 @@ function requestLink(topic, linkText){
 }
 function aboutPage(){
  return back+`<section class="workbench about-spread"><h1 tabindex="-1">About Joe Sfeir</h1><div class="about-copy"><p>I learned to draw schematics and assemble distribution boards in my father’s workshop in Lebanon. At the American University of Beirut (AUB), I study electrical and computer engineering. Working on generator controls and a hospital panel made me curious about what happens beyond the panel, across the grid.</p><p>That question led me to <a href="#faqra">model solar and battery storage for Faqra Club</a> and <a href="#laes">propose studying liquid air energy storage in Lebanon</a>. I want to understand how to make electricity more reliable at home.</p>${requestLink('sop','Request my statement of purpose')}</div>
- <div class="about-keepsake"><figure class="team-print">
+ <div class="about-keepsake"><a href="#basketball" class="portrait-print"><img src="media/joe-sfeir-tadamon-zouk-court-portrait.jpg" width="1280" height="853" alt="Joe Sfeir courtside in his red Tadamon Zouk jersey."><span>Tadamon Zouk · #73</span></a><figure class="team-print">
   <img src="media/joe-sfeir-fyp-team-aub.webp" width="960" height="1280" alt="Joe Sfeir and his final-year project team outside AUB’s Ray R. Irani Oxy Engineering Complex.">
   <figcaption>Our final-year project team</figcaption>
  </figure><img class="aub-card" src="media/american-university-of-beirut.png" width="600" height="445" alt="American University of Beirut"></div></section>`;

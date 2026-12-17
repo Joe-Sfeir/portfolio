@@ -220,3 +220,22 @@ main:has(.viewport:not([data-interactive])) :is(.mapbar,#ink-replay) {visibility
  .doc-tools [hidden]{display:none}
  input,textarea,select{font-size:max(16px,1em)}
 }
+
+@media screen {
+ .album-stage .court-print img:not(#court-image){display:none}
+}
+@media (scripting:none){
+ .album-stage .court-print img:not(#court-image){display:block;margin-top:1rem}
+ .album-stage,.album-stage .court-print{display:block;height:auto;max-height:none}
+ .album-nav{display:none}
+}
+.about-keepsake .team-print{width:74%;margin-left:auto}
+.portrait-print{display:block;position:relative;z-index:1;width:73%;transform:rotate(-5deg);padding:7px;background:#fffdf6;box-shadow:0 5px 15px #33271b30;text-decoration:none;text-align:center;color:var(--blue);font:1.26rem/1.2 Caveat,cursive}
+.portrait-print img{display:block;width:100%;height:auto;margin-bottom:4px}
+.about-keepsake .aub-card{top:36%;right:0;z-index:2;width:36%}
+@media(max-width:700px){
+ .about-keepsake{width:min(100%,22rem)}
+ .portrait-print{width:61%;position:absolute;left:0;top:10%}
+ .about-keepsake .team-print{width:61%;margin-top:39%}
+ .about-keepsake .aub-card{top:16%;width:34%}
+}
