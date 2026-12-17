@@ -1,0 +1,114 @@
+{
+  "redirects": [
+    {
+      "source": "/eaton-internship.html",
+      "destination": "/eaton",
+      "permanent": true
+    },
+    {
+      "source": "/omron-internship.html",
+      "destination": "/omron",
+      "permanent": true
+    },
+    {
+      "source": "/neutral-atom-rf-electronics.html",
+      "destination": "/fyp",
+      "permanent": true
+    },
+    {
+      "source": "/engineering-projects-and-papers.html",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/one-dof-copter-control.html",
+      "destination": "/copter",
+      "permanent": true
+    },
+    {
+      "source": "/faqra-club-microgrid.html",
+      "destination": "/faqra",
+      "permanent": true
+    },
+    {
+      "source": "/microgrid-communication-and-control.html",
+      "destination": "/microgrid-control",
+      "permanent": true
+    },
+    {
+      "source": "/liquid-air-energy-storage-lebanon.html",
+      "destination": "/laes",
+      "permanent": true
+    },
+    {
+      "source": "/tadamon-zouk-basketball.html",
+      "destination": "/basketball",
+      "permanent": true
+    },
+    {
+      "source": "/engineering-experience-and-software.html",
+      "destination": "/more",
+      "permanent": true
+    },
+    {
+      "source": "/contact.html",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/about-joe-sfeir.html",
+      "destination": "/about",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/eaton",
+      "destination": "/eaton-internship.html"
+    },
+    {
+      "source": "/omron",
+      "destination": "/omron-internship.html"
+    },
+    {
+      "source": "/fyp",
+      "destination": "/neutral-atom-rf-electronics.html"
+    },
+    {
+      "source": "/projects",
+      "destination": "/engineering-projects-and-papers.html"
+    },
+    {
+      "source": "/copter",
+      "destination": "/one-dof-copter-control.html"
+    },
+    {
+      "source": "/faqra",
+      "destination": "/faqra-club-microgrid.html"
+    },
+    {
+      "source": "/microgrid-control",
+      "destination": "/microgrid-communication-and-control.html"
+    },
+    {
+      "source": "/laes",
+      "destination": "/liquid-air-energy-storage-lebanon.html"
+    },
+    {
+      "source": "/basketball",
+      "destination": "/tadamon-zouk-basketball.html"
+    },
+    {
+      "source": "/more",
+      "destination": "/engineering-experience-and-software.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/about-joe-sfeir.html"
+    }
+  ]
+}

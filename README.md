@@ -1,7 +1,7 @@
 # Joe Sfeir - Engineering Portfolio
 I’m Joe Sfeir, an Electrical and Computer Engineering student focused on control systems, power systems, electronics, and industrial automation.
 
-Explore [Joe Sfeir’s portfolio](https://www.joesfeir.com/), including his [AUB projects and papers](https://www.joesfeir.com/engineering-projects-and-papers.html).
+Explore [Joe Sfeir’s portfolio](https://www.joesfeir.com/), including his [AUB projects and papers](https://www.joesfeir.com/projects).
 
 This repository is a curated portfolio of my academic and internship projects, certifications, and resume, built to showcase my growth, capabilities, and readiness for real-world engineering roles.
 
